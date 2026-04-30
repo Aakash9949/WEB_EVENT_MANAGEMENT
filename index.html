@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Pulse — Discover & Book Events</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;600;700;900&family=Satoshi:wght@300;400;500;700;900&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div class="page active" id="pg-login">
+<div class="auth-screen">
+  <div class="auth-panel">
+    <div class="auth-brand"><div class="brand-dot"></div><div class="brand-name">Pulse</div></div>
+    <p class="auth-tagline">Your city's event hub</p>
+    <p>Concerts, festivals, comedy, nightlife & more — discover and book your spot in seconds.</p>
+    <div class="auth-tags">
+      <div class="a-tag"><div class="a-tag-dot" style="background:#d4ff00"></div>Live Music</div>
+      <div class="a-tag"><div class="a-tag-dot" style="background:#ff2255"></div>Comedy</div>
+      <div class="a-tag"><div class="a-tag-dot" style="background:#60a5fa"></div>Festivals</div>
+      <div class="a-tag"><div class="a-tag-dot" style="background:#a78bfa"></div>Nightlife</div>
+      <div class="a-tag"><div class="a-tag-dot" style="background:#34d399"></div>Sports</div>
+      <div class="a-tag"><div class="a-tag-dot" style="background:#fb923c"></div>Arts</div>
+    </div>
+    <div class="auth-stats">
+      <div class="astat"><strong>200+</strong><span>Events Live</span></div>
+      <div class="astat"><strong>Free</strong><span>All Entry</span></div>
+      <div class="astat"><strong>Sat</strong><span>Every Week</span></div>
+    </div>
+  </div>
+  <div class="auth-form-wrap">
+    <div class="auth-box">
+      <h2>Welcome back 👋</h2>
+      <p class="sub">Sign in to your Pulse account</p>
+      <div class="auth-tabs">
+        <button class="auth-tab on" onclick="showLoginTab('user',this)">User Login</button>
+        <button class="auth-tab" onclick="showLoginTab('admin',this)">Admin Login</button>
+      </div>
+      <div id="user-login-form">
+        <div id="login-err" class="err-msg"></div>
+        <div class="fg"><label>Email or Phone</label><input type="text" id="l-ident" placeholder="email@example.com or 9876543210"/></div>
+        <div class="fg"><label>Password</label><input type="password" id="l-pass" placeholder="••••••••"/></div>
+        <button class="btn btn-dark btn-w" onclick="doUserLogin()" style="margin-top:4px">Sign In →</button>
+      </div>
+      <div id="admin-login-form" style="display:none">
+        <div id="admin-err" class="err-msg"></div>
+        <div class="fg"><label>Admin ID</label><input type="text" id="a-id" placeholder="Admin username"/></div>
+        <div class="fg"><label>Password</label><input type="password" id="a-pass" placeholder="••••••••"/></div>
+        <button class="btn btn-dark btn-w" onclick="doAdminLogin()" style="margin-top:4px">Admin Sign In 🔑</button>
+      </div>
+      <div class="auth-link" style="margin-top:16px">No account? <a onclick="goPage('pg-signup')">Sign up free</a></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- SIGNUP PAGE -->
+<div class="page" id="pg-signup">
+<div class="auth-screen">
+  <div class="auth-panel">
+    <div class="auth-brand"><div class="brand-dot"></div><div class="brand-name">Pulse</div></div>
+    <p>Join 500,000+ people discovering events every Saturday.</p>
+    <div class="auth-tags">
+      <div class="a-tag"><div class="a-tag-dot" style="background:#d4ff00"></div>Free to Join</div>
+      <div class="a-tag"><div class="a-tag-dot" style="background:#ff2255"></div>Instant QR Ticket</div>
+      <div class="a-tag"><div class="a-tag-dot" style="background:#60a5fa"></div>200+ Events</div>
+    </div>
+  </div>
+  <div class="auth-form-wrap">
+    <div class="auth-box">
+      <h2>Create account</h2>
+      <p class="sub">Start discovering events near you</p>
+      <div id="signup-err" class="err-msg"></div>
+      <div class="fg"><label>Full Name *</label><input type="text" id="s-name" placeholder="Aakash Yadav"/></div>
+      <div class="fg"><label>Email Address *</label><input type="email" id="s-email" placeholder="you@gmail.com"/></div>
+      <div class="fg"><label>Phone Number *</label><input type="tel" id="s-phone" placeholder="9876543210"/></div>
+      <div class="fg"><label>Password *</label><input type="password" id="s-pass" placeholder="Min 6 characters"/></div>
+      <button class="btn btn-dark btn-w" onclick="doSignup()" style="margin-top:4px">Create Account →</button>
+      <div class="auth-link" style="margin-top:16px">Already have an account? <a onclick="goPage('pg-login')">Sign in</a></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- MAIN APP -->
+<div class="page" id="pg-app">
+<div class="app-wrap">
+  <div class="sidebar-overlay" id="sb-overlay" onclick="document.getElementById('sidebar').classList.remove('open');this.classList.remove('show')"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-logo"><div class="sb-dot"></div><div class="sb-brand">Pulse</div></div>
+    <nav class="sb-nav">
+      <div class="sb-sect">
+        <div class="sb-sect-lbl">Discover</div>
+        <button class="sb-item active" data-tab="home" onclick="goTab('home',this)">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>Home
+        </button>
+        <button class="sb-item" data-tab="explore" onclick="goTab('explore',this)">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>Explore
+        </button>
+      </div>
+      <div class="sb-sect">
+        <div class="sb-sect-lbl">My Stuff</div>
+        <button class="sb-item" data-tab="bookings" onclick="goTab('bookings',this)">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>My Bookings
+          <span class="badge" id="booking-count" style="display:none">0</span>
+        </button>
+        <button class="sb-item" data-tab="saved" onclick="goTab('saved',this)">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>Saved Events
+          <span class="badge" id="saved-count" style="display:none">0</span>
+        </button>
+      </div>
+      <div class="sb-sect" id="admin-sect" style="display:none">
+        <div class="sb-sect-lbl">Admin</div>
+        <button class="sb-item" data-tab="dashboard" onclick="goTab('dashboard',this)">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>Dashboard
+        </button>
+        <button class="sb-item" data-tab="manage" onclick="goTab('manage',this)">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>Manage Events
+        </button>
+        <button class="sb-item" data-tab="create" onclick="goTab('create',this)">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>Add Event
+        </button>
+      </div>
+    </nav>
+    <div class="sb-foot">
+      <div class="user-row" onclick="doLogout()">
+        <div class="u-ava" id="u-ava">A</div>
+        <div style="flex:1;min-width:0"><div class="u-name" id="u-name">User</div><div class="u-role" id="u-role">Member</div></div>
+        <svg width="13" height="13" fill="none" stroke="#555" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <button id="menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open');document.getElementById('sb-overlay').classList.toggle('show')">
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="tb-title" id="tb-title">Discover Events</div>
+      <div class="search-box">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <input type="text" placeholder="Search events, artists, venues…" id="tb-search" oninput="renderHome()"/>
+      </div>
+      <div class="tb-actions">
+        <div class="ib" onclick="goTab('bookings',null)">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="15" height="15"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>
+          <div class="notif-dot" id="notif-dot" style="display:none"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOME -->
+    <div class="ipage active" id="tab-home">
+      <div class="hero">
+        <div class="hero-text">
+          <h1>Discover <em>Incredible</em><br/>Events Near You</h1>
+          <p>200 handpicked Saturday events across India. All free to book. Just show your QR at the door.</p>
+          <div class="hero-nums">
+            <div class="hn"><strong>200</strong><span>Events</span></div>
+            <div class="hn"><strong>Free</strong><span>Entry</span></div>
+            <div class="hn"><strong>Every Sat</strong><span>2026</span></div>
+          </div>
+          <button class="btn btn-lime" onclick="goTab('explore',null)">Explore All Events →</button>
+        </div>
+        <div class="hero-emoji">🎪</div>
+      </div>
+      <div class="filter-bar">
+        <button class="chip on" onclick="setFilter('All',this)">All</button>
+        <button class="chip" onclick="setFilter('Music',this)">🎵 Music</button>
+        <button class="chip" onclick="setFilter('Comedy',this)">😂 Comedy</button>
+        <button class="chip" onclick="setFilter('Festival',this)">🎪 Festival</button>
+        <button class="chip" onclick="setFilter('Nightlife',this)">🌙 Nightlife</button>
+        <button class="chip" onclick="setFilter('Sports',this)">🏆 Sports</button>
+        <button class="chip" onclick="setFilter('Arts',this)">🎨 Arts</button>
+        <button class="chip" onclick="setFilter('Food',this)">🍽️ Food</button>
+        <button class="chip" onclick="setFilter('Tech',this)">💻 Tech</button>
+        <button class="chip" onclick="setFilter('Theatre',this)">🎭 Theatre</button>
+        <select class="sort-sel" onchange="STATE.sort=this.value;renderHome()">
+          <option value="date">Sort: Date</option>
+          <option value="popular">Most Popular</option>
+        </select>
+      </div>
+      <div class="sec-head"><h2>🔥 Trending This Week</h2><span class="see-all" onclick="goTab('explore',null)">See all</span></div>
+      <div class="grid" id="home-grid"></div>
+      <div class="sec-head"><h2>📅 Upcoming Soon</h2><span class="see-all" onclick="goTab('explore',null)">See all</span></div>
+      <div class="grid" id="upcoming-grid"></div>
+    </div>
+
+    <!-- EXPLORE -->
+    <div class="ipage" id="tab-explore">
+      <div class="explore-top">
+        <h1>Explore Pulse</h1>
+        <p>200 Saturday events across India. From midnight raves to sunrise yoga.</p>
+        <div class="big-search">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input type="text" placeholder="Search by name, artist, venue, city…" id="exp-search" oninput="renderExplore()"/>
+        </div>
+      </div>
+      <div class="sec-head"><h2>Browse by Category</h2></div>
+      <div class="cat-grid" id="cat-grid"></div>
+      <div class="sec-head"><h2 id="exp-heading">All Events</h2></div>
+      <div class="grid" id="exp-grid"></div>
+    </div>
+
+    <!-- BOOKINGS -->
+    <div class="ipage" id="tab-bookings">
+      <div class="pg-head"><h2>My Bookings</h2><p>Your event tickets and QR passes</p></div>
+      <div class="tabs-row">
+        <button class="tab on" onclick="switchBTab('upcoming',this)">Upcoming</button>
+        <button class="tab" onclick="switchBTab('past',this)">Past</button>
+      </div>
+      <div id="bookings-list"></div>
+    </div>
+
+    <!-- SAVED -->
+    <div class="ipage" id="tab-saved">
+      <div class="pg-head"><h2>Saved Events</h2><p>Events you want to attend</p></div>
+      <div class="grid" id="saved-grid"></div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="ipage" id="tab-dashboard">
+      <div class="pg-head"><h2>Admin Dashboard</h2><p>Platform overview & analytics</p></div>
+      <div class="stats-row">
+        <div class="stat-box"><div class="si" style="background:#fff9e1">📅</div><div class="sv" id="s-evs">200</div><div class="sl">Total Events</div><div class="sc sc-up">↑ Saturday series 2026</div></div>
+        <div class="stat-box"><div class="si" style="background:#f0fdf4">🎟️</div><div class="sv" id="s-tix">0</div><div class="sl">Tickets Booked</div><div class="sc sc-up">↑ Free entry model</div></div>
+        <div class="stat-box"><div class="si" style="background:#eff6ff">👥</div><div class="sv">1,240</div><div class="sl">Registered Users</div><div class="sc sc-up">↑ 5% this month</div></div>
+        <div class="stat-box"><div class="si" style="background:#fdf4ff">🌆</div><div class="sv">25+</div><div class="sl">Cities</div><div class="sc sc-up">↑ Nationwide</div></div>
+      </div>
+      <div class="admin-duo">
+        <div class="admin-box"><h3>Recent Bookings</h3><div id="admin-bookings"></div></div>
+        <div class="admin-box"><h3>Top Events</h3><div id="admin-top-events"></div></div>
+      </div>
+    </div>
+
+    <!-- MANAGE -->
+    <div class="ipage" id="tab-manage">
+      <div class="pg-head"><h2>Manage Events</h2><p>View and delete events from the platform</p></div>
+      <div class="admin-full-box"><h3>All Events</h3><div id="admin-all-events"></div></div>
+    </div>
+
+    <!-- ADD EVENT -->
+    <div class="ipage" id="tab-create">
+      <div class="pg-head"><h2>Add New Event</h2><p>Publish a new event on Pulse</p></div>
+      <div class="create-box">
+        <div class="form-2">
+          <div class="fg"><label>Event Name *</label><input type="text" id="ev-name" placeholder="e.g. Sunburn Festival 2026"/></div>
+          <div class="fg"><label>Category *</label><select id="ev-cat"><option>Music</option><option>Comedy</option><option>Festival</option><option>Nightlife</option><option>Sports</option><option>Arts</option><option>Food</option><option>Theatre</option><option>Tech</option><option>Other</option></select></div>
+        </div>
+        <div class="fg"><label>Description *</label><textarea id="ev-desc" rows="3" placeholder="Describe the event…" style="resize:vertical"></textarea></div>
+        <div class="form-2">
+          <div class="fg"><label>Date *</label><input type="date" id="ev-date"/></div>
+          <div class="fg"><label>Time *</label><input type="time" id="ev-time"/></div>
+        </div>
+        <div class="form-2">
+          <div class="fg"><label>Venue *</label><input type="text" id="ev-venue" placeholder="NSCI Dome, Worli"/></div>
+          <div class="fg"><label>City *</label><input type="text" id="ev-city" placeholder="Mumbai"/></div>
+        </div>
+        <div class="form-2">
+          <div class="fg"><label>Capacity</label><input type="number" id="ev-cap" placeholder="500" min="1"/></div>
+          <div class="fg"><label>Artist / Performer</label><input type="text" id="ev-artist" placeholder="Arijit Singh"/></div>
+        </div>
+        <div class="fg"><label>Event Icon</label><div class="emoji-row" id="emoji-row"></div></div>
+        <div class="fg"><label>Card Color</label><div class="clr-row" id="clr-row"></div></div>
+        <div class="form-actions">
+          <button class="btn btn-outline" onclick="resetCreate()">Reset</button>
+          <button class="btn btn-dark" onclick="publishEvent()">✦ Publish Event</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</div>
+
+<!-- EVENT DETAIL MODAL -->
+<div class="overlay" id="ev-modal">
+  <div class="modal">
+    <div class="m-header" id="m-img">
+      <button class="m-close" onclick="closeModal('ev-modal')">✕</button>
+      <span id="m-icon" style="filter:drop-shadow(0 4px 16px rgba(0,0,0,.3))"></span>
+    </div>
+    <div class="m-body">
+      <div class="m-cat" id="m-cat"></div>
+      <div class="m-title" id="m-title"></div>
+      <div class="m-desc" id="m-desc"></div>
+      <div class="m-info-grid">
+        <div class="m-info"><div class="mi-lbl">📅 Date</div><div class="mi-val" id="m-date"></div></div>
+        <div class="m-info"><div class="mi-lbl">🕐 Time</div><div class="mi-val" id="m-time"></div></div>
+        <div class="m-info"><div class="mi-lbl">📍 Venue</div><div class="mi-val" id="m-venue"></div></div>
+        <div class="m-info"><div class="mi-lbl">🎤 Artist</div><div class="mi-val" id="m-artist"></div></div>
+      </div>
+      <div class="qty-row">
+        <label>Number of Tickets</label>
+        <button class="qty-b" onclick="chQty(-1)">−</button>
+        <span class="qty-n" id="qty-n">1</span>
+        <button class="qty-b" onclick="chQty(1)">+</button>
+      </div>
+      <div class="m-foot">
+        <div class="m-free-label"><small>Entry Price</small>FREE</div>
+        <button class="btn btn-dark" onclick="openBookForm()">Book Now →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOOKING FORM MODAL -->
+<div class="overlay" id="book-modal">
+  <div class="modal" style="max-width:480px">
+    <div class="book-form">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+        <div><h3>Book Your Ticket</h3><div style="font-size:.85rem;color:var(--muted);margin-top:4px" id="bk-ev-title"></div></div>
+        <button style="border:none;background:none;font-size:1.3rem;cursor:pointer" onclick="closeModal('book-modal')">✕</button>
+      </div>
+      <div class="bk-summary">
+        <div class="bk-row"><span>Event</span><span id="bk-ev-name" style="font-weight:700;font-size:.82rem;text-align:right;max-width:200px"></span></div>
+        <div class="bk-row"><span>Date & Time</span><span id="bk-date"></span></div>
+        <div class="bk-row"><span>Venue</span><span id="bk-venue" style="text-align:right;max-width:180px"></span></div>
+        <div class="bk-row"><span>Tickets</span><span id="bk-qty"></span></div>
+        <div class="bk-row"><span>Price</span><span style="color:#16a34a;font-weight:900">FREE</span></div>
+      </div>
+      <div class="fg"><label>Your Name *</label><input type="text" id="bk-name" placeholder="Enter your full name"/></div>
+      <div class="fg"><label>Phone Number *</label><input type="tel" id="bk-phone" placeholder="9876543210"/></div>
+      <button class="btn btn-dark btn-w" onclick="confirmBook()" style="margin-top:8px">Confirm & Get QR Ticket 🎟️</button>
+    </div>
+  </div>
+</div>
+
+<!-- QR MODAL -->
+<div class="overlay" id="qr-modal">
+  <div class="modal" style="max-width:400px">
+    <div class="qr-wrap">
+      <div style="font-size:2.5rem;margin-bottom:10px">🎟️</div>
+      <h3 id="qr-ev-name"></h3>
+      <p>Show this QR code at the venue entrance for entry</p>
+      <div id="qr-box"></div>
+      <div class="qr-details" id="qr-rows"></div>
+      <button class="btn btn-dark btn-w" onclick="closeModal('qr-modal')">Done ✓</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toast-ico">✓</span><span id="toast-msg"></span></div>
+
+<script src="app.js"></script>
+</body>
+</html>
